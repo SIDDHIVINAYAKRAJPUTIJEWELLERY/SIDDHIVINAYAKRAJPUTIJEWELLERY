@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Siddhi Vinayak Rajputi Jewellery</title>
+<meta name="description" content="Rajputi, Kundan, Polki and bridal jewellery from Rajasthan's tradition.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Jost:wght@300;500&display=swap" rel="stylesheet">
+<style>
+:root{--k:#090909;--g:#C6A15B;--c:#E8D5A5;--m:#641D2D;--i:#F8F2E8}
+*{box-sizing:border-box;margin:0}
+body{background:var(--k);color:var(--i);font:300 16px/1.6 Jost,sans-serif}
+h1,h2,h3,.logo{font-family:'Cormorant Garamond',serif;color:var(--c);line-height:1.15}
+h1{font-size:clamp(2.2rem,6vw,4.8rem)}h2{font-size:2.2rem;margin-bottom:24px}
+a{color:var(--c);text-decoration:none}
+header{position:sticky;top:0;z-index:5;background:#090909ee;border-bottom:1px solid var(--g);display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;padding:12px 4vw}
+.logo{font-size:1.25rem}nav{display:flex;gap:16px;flex-wrap:wrap}#menu{display:none}
+button,.btn,input,select,textarea{font:inherit;border:1px solid var(--g);border-radius:2px;padding:8px 14px}
+button,.btn{background:var(--g);color:var(--k);cursor:pointer;font-weight:500;display:inline-block}
+.alt{background:transparent;color:var(--c)}
+input,select,textarea{background:#171212;color:var(--i);width:100%}
+section{padding:64px 6vw}
+.hero{position:relative;min-height:85vh;display:flex;align-items:center;overflow:hidden;background:radial-gradient(circle at 75% 45%,var(--m),var(--k) 65%)}
+.hero canvas{position:absolute;inset:0}.hero div{position:relative;max-width:620px}.hero{touch-action:pan-y;cursor:grab;user-select:none}@media(max-width:760px){.hero{padding-bottom:300px}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:24px;perspective:900px}
+.card{border:1px solid #c6a15b55;background:#130e0e;padding:14px;transition:transform .15s}
+.pic{aspect-ratio:1;border-radius:120px 120px 0 0;background:var(--m) center/cover;display:grid;place-items:center;text-align:center;color:var(--c);font:500 1.5rem 'Cormorant Garamond';padding:20px;cursor:zoom-in;overflow:hidden}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.row>select{width:auto}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:40px}
+s{opacity:.6;margin-left:8px}.maroon{background:var(--m)}
+footer{border-top:1px solid var(--g);padding:40px 6vw}
+#wa{position:fixed;right:16px;bottom:16px;background:#25D366;border:0;border-radius:40px;padding:12px 18px;color:#000}
+@media(max-width:760px){#menu{display:block}nav{display:none;width:100%;flex-direction:column}nav.open{display:flex}}
+</style></head><body>
+<header>
+<a class="logo" href="#home">❖ SV · Siddhi Vinayak Rajputi Jewellery</a>
+<button id="menu" class="alt" aria-label="Menu">☰</button>
+<nav><a href="#home">Home</a><a href="#about">About Us</a><a href="#shop">Collections</a><a href="#shop/new">New Arrivals</a><a href="#shop/best">Best Sellers</a><a href="#bridal">Bridal</a><a href="#gallery">Gallery</a><a href="#contact">Contact</a><a href="#wishlist">♡ Wishlist</a><a href="#cart">Cart (<span id="count">0</span>)</a></nav>
+</header>
+<main id="app"></main>
+<footer><h3>SV · Siddhi Vinayak Rajputi Jewellery</h3><p>[Shop address] · [Phone] · [Email]<br>Instagram [link] · Facebook [link]</p><p>Privacy, Terms, Returns and Shipping policies: add your own text before launch.</p></footer>
+<button id="wa">WhatsApp</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+// ===== EDIT THESE =====
+const PHONE='91XXXXXXXXXX', SHIPPING=250, FREE_OVER=50000;
+const CATS=['Rajputi Aad','Borla','Rakhdi','Timaniya','Kundan Jewellery','Polki Jewellery','Bridal Sets','Necklace Sets','Earrings','Nath','Mathapatti','Traditional Rajasthani Jewellery'];
+// name, category index, SAMPLE price, SAMPLE old price, photo path
+const P=[['Mewar Heritage Aad',0,48500,54000],['Pearl Drop Borla',1,8900,10500],['Royal Rakhdi',2,12400,14000],['Marwar Timaniya',3,26800,30000],['Kundan Meena Set',4,36500,42000],['Polki Noor Necklace',5,72000,80000],['Rani Bridal Set',6,125000,140000],['Choker Necklace Set',7,31500,36000],['Jhumka Pair',8,7600,8800],['Pearl Chain Nath',9,6200,7000],['Bridal Mathapatti',10,15800,18000],['Gold-plated Bajuband',11,9400,11000]]
+.map(([n,c,p,o],i)=>({id:i,n,c,p,o,img:`images/products/${i+1}.jpg`,isNew:i%3==0,best:i%4==1}));
+
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch{return{}}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+let cart=load('cart'), wish=load('wish');
+const $=s=>document.querySelector(s), rs=n=>'₹'+n.toLocaleString('en-IN');
+// Original jewellery artwork, shown until a real photo exists
+const G='#d9b45f',W='#fdf6e3',R='#b3123b',E='#0f7a55';
+const dot=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="#8a6a24" stroke-width="2"/>`;
+const drop=(x,y,f)=>`<path d="M${x} ${y}q14 22 0 32q-14-10 0-32z" fill="${f}" stroke="${G}" stroke-width="3"/>`;
+// beads along a curve from (70,y) to (330,y), sagging by d
+const chain=(y,d,n,r,a,b=a,drops)=>Array.from({length:n},(_,i)=>{const t=i/(n-1),x=70+260*t,v=y+2*d*t*(1-t);return dot(x,v,r,i%2?b:a)+(drops?drop(x,v+r,drops):'')}).join('');
+const jhumka=(x,y)=>dot(x,y,11,R)+`<path d="M${x-30} ${y+55}q0-42 30-42t30 42z" fill="${G}"/>`+[-24,-8,8,24].map(d=>dot(x+d,y+65,7,W)).join('');
+const gem=(x,y,r,f)=>dot(x,y,r+8,G)+dot(x,y,r,f);
+const ART=[
+ chain(120,70,17,14,G,G)+chain(150,70,15,8,R,E,W)+gem(200,235,28,R),
+ chain(80,20,19,5,W)+`<path d="M200 90v60" stroke="${G}" stroke-width="8"/>`+gem(200,210,52,G)+gem(200,210,18,R)+drop(200,272,W),
+ chain(70,30,19,5,G)+gem(200,205,70,G)+[0,1,2,3,4,5,6,7].map(i=>dot(200+48*Math.cos(i*.785),205+48*Math.sin(i*.785),11,i%2?R:W)).join('')+gem(200,205,18,E),
+ chain(80,110,21,7,G,'#222')+gem(200,218,30,R)+gem(130,200,18,E)+gem(270,200,18,E)+drop(200,258,W),
+ chain(100,100,11,20,G)+chain(100,100,11,10,R,E,E)+gem(200,245,30,E),
+ chain(110,90,9,23,G)+chain(110,90,9,14,W,W,W)+gem(200,255,28,W),
+ chain(80,60,17,10,G,R)+chain(105,120,17,13,G,E,W)+jhumka(70,230)+jhumka(330,230),
+ chain(100,75,15,14,G,E,W)+jhumka(140,240)+jhumka(260,240),
+ jhumka(130,130)+jhumka(270,130),
+ `<circle cx="180" cy="190" r="90" fill="none" stroke="${G}" stroke-width="10"/>`+[0,1,2,3,4].map(i=>dot(150+i*16,275-i*3,9,i%2?R:W)).join('')+`<path d="M265 160Q330 140 350 70" fill="none" stroke="${W}" stroke-width="8" stroke-dasharray="1 14" stroke-linecap="round"/>`,
+ chain(100,60,21,8,G,W)+`<path d="M200 60v110" stroke="${G}" stroke-width="10"/>`+gem(200,200,34,R)+drop(200,240,W),
+ `<circle cx="200" cy="200" r="100" fill="none" stroke="${G}" stroke-width="34"/>`+Array.from({length:18},(_,i)=>dot(200+100*Math.cos(i*.349),200+100*Math.sin(i*.349),9,i%2?R:W)).join('')
+];
+const art=c=>'data:image/svg+xml,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400"><defs><radialGradient id="v"><stop stop-color="#8a2b40"/><stop offset="1" stop-color="#2a0910"/></radialGradient></defs><rect width="400" height="400" fill="url(#v)"/>${ART[c]}</svg>`);
+const pic=p=>`<a href="#product/${p.id}"><div class="pic" role="img" aria-label="${p.n}" style="background-image:url('${p.img}'),url('${art(p.c)}')"></div></a>`;
+const card=p=>`<article class="card">${pic(p)}<h3>${p.n}</h3><p>${rs(p.p)}<s>${rs(p.o)}</s><br><small>Sample price</small></p><div class="row"><button data-add="${p.id}">Add to Cart</button><button class="alt" data-buy="${p.id}">Buy Now</button><button class="alt" data-wish="${p.id}" aria-label="Wishlist">${wish[p.id]?'♥':'♡'}</button></div></article>`;
+const grid=a=>a.length?`<div class="grid">${a.map(card).join('')}</div>`:'<p>Nothing here yet. <a href="#shop">Browse collections</a></p>';
+const sec=(h,b,cl='')=>`<section class="${cl}"><h2>${h}</h2>${b}</section>`;
+
+function totals(){
+ const items=Object.entries(cart).map(([i,q])=>({...P[i],q}));
+ const mrp=items.reduce((s,x)=>s+x.o*x.q,0), sub=items.reduce((s,x)=>s+x.p*x.q,0);
+ const ship=!sub||sub>=FREE_OVER?0:SHIPPING;
+ return {items,mrp,sub,ship,total:sub+ship};
+}
+const whatsapp=t=>window.open(`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`);
+
+const pages={
+home:()=>`<section class="hero"><canvas id="c"></canvas><div><h1>THE ROYAL LEGACY OF RAJPUTI ELEGANCE</h1><p>Celebrating Rajasthan's Timeless Jewellery Heritage.</p><div class="row"><a class="btn" href="#shop">Explore Collection</a><a class="btn alt" href="#shop/best">Shop Now</a></div></div></section>`
+ +sec('Shop by category',`<div class="grid">${CATS.map((c,i)=>`<a class="card" href="#shop/${i}"><div class="pic" style="background-image:url('${art(i)}')"></div><h3>${c}</h3><p>Explore Collection</p></a>`).join('')}</div>`)
+ +sec('Featured jewellery',grid(P)),
+shop:a=>sec(a>=0?CATS[a]:'Collections',`<div class="row"><select id="sort" aria-label="Sort"><option value="">Popular</option><option value="low">Price: low to high</option><option value="high">Price: high to low</option><option value="new">New arrivals</option><option value="best">Best sellers</option></select></div><br><div id="list"></div>`),
+product:a=>{const p=P[a]||P[0];return sec(p.n,`<div class="two"><div id="zoom">${pic(p)}</div><div><h3>${rs(p.p)}<s>${rs(p.o)}</s></h3><p>Sample price and details. A traditional ${CATS[p.c]} design for festive and bridal wear.</p><p>Material: [add metal, purity, plating]<br>Weight and stones: [add]<br>Availability: confirm on WhatsApp</p><div class="row"><input id="qty" type="number" min="1" value="1" style="width:80px" aria-label="Quantity"><button data-add="${p.id}">Add to Cart</button><button data-buy="${p.id}">Buy Now</button><button class="alt" data-wish="${p.id}">Wishlist</button><button class="alt" data-ask="${p.id}">WhatsApp Order</button></div></div></div>`)},
+bridal:()=>sec('THE ROYAL BRIDAL COLLECTION','<p>Designed for the Queens of Tradition.</p><br>'+grid(P.filter(p=>[0,1,4,5,6,9,10].includes(p.c))),'maroon'),
+gallery:()=>sec('Gallery',`<div class="grid">${P.map(pic).join('')}</div>`),
+about:()=>sec('About us','<div class="two"><p>Rajputi jewellery carries the memory of Rajasthan\'s courts and family celebrations. The Aad sits close at the neck, the Borla rests on the forehead and the Timaniya marks a married woman\'s finery.</p><p>Our story: [founder, year and town].<br>Our craftsmanship: [who makes each piece, materials and methods].</p></div>'),
+wishlist:()=>sec('Your wishlist',grid(P.filter(p=>wish[p.id]))),
+cart:()=>{const t=totals();if(!t.items.length)return sec('Your cart',grid([]));
+ return sec('Your cart',t.items.map(x=>`<div class="row"><b>${x.n}</b><input type="number" min="0" value="${x.q}" data-q="${x.id}" style="width:80px" aria-label="Quantity of ${x.n}">${rs(x.p*x.q)}<button class="alt" data-del="${x.id}">Remove</button></div>`).join('')+`<p><br>Price before discount: ${rs(t.mrp)}<br>Discount: −${rs(t.mrp-t.sub)}<br>Subtotal: ${rs(t.sub)}<br>Shipping: ${rs(t.ship)}<br><b>Total: ${rs(t.total)}</b></p><div class="row"><a class="btn alt" href="#shop">Continue Shopping</a><a class="btn" href="#checkout">Proceed to Checkout</a></div>`)},
+checkout:()=>totals().items.length?sec('Checkout',`<form id="order" class="two">${['Full name','Mobile number','Email','Complete address','City','State','PIN code'].map(f=>`<input required name="${f}" placeholder="${f}" aria-label="${f}" ${f=='Email'?'type="email"':f=='PIN code'?'pattern="[0-9]{6}"':f=='Mobile number'?'pattern="[0-9]{10}"':''}>`).join('')}<button>Send order on WhatsApp</button></form><p><br>Total ${rs(totals().total)}. No payment is taken here; the shop confirms price and payment with you.</p>`):pages.cart(),
+contact:()=>sec('Contact us','<div class="two"><p>Siddhi Vinayak Rajputi Jewellery<br>Address: [add]<br>Phone: [add]<br>Email: [add]<br>Hours: [add]<br>Map: [add Google Maps link]</p><form id="ask"><input required name="Name" placeholder="Name" aria-label="Name"><br><br><textarea required name="Message" placeholder="Custom design or price enquiry" aria-label="Message"></textarea><br><br><button>Send on WhatsApp</button></form></div>')
+};
+
+let stop=()=>{};
+function hero(){
+ const cv=$('#c');if(!cv||!window.THREE)return;
+ let r;try{r=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch{return}
+ const w=cv.parentNode.clientWidth,h=cv.parentNode.clientHeight,s=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,w/h,.1,100);
+ r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(w,h,false);cv.style.cssText+='width:100%;height:100%';cam.position.z=9;
+ const mat=(color,metalness,roughness)=>new THREE.MeshStandardMaterial({color,metalness,roughness,emissive:color,emissiveIntensity:.18});
+ const gold=mat(0xd4ac52,.7,.28),ruby=mat(0xb3123b,.4,.12),emerald=mat(0x0f7a55,.4,.12),pearl=mat(0xf6ecd8,.2,.3);
+ const neck=new THREE.Group();s.add(neck);
+ const add=(g,m,x,y,z=0,to=neck)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);to.add(o);return o};
+ const ball=(r,m,x,y,z,to)=>add(new THREE.SphereGeometry(r,16,12),m,x,y,z,to);
+ const kundan=(x,y,z,r,stone,to)=>{add(new THREE.CylinderGeometry(r,r,.12,8),gold,x,y,z,to).rotation.x=Math.PI/2;add(new THREE.TorusGeometry(r,.035,8,24),gold,x,y,z+.07,to);ball(r*.55,stone,x,y,z+.08,to).scale.z=.6};
+ // Aad: two pearl strands and a band of kundan plaques that curve around the neck
+ for(let i=0;i<=40;i++){const t=i/20-1,x=t*2.4,z=-t*t*1.6;ball(.07,pearl,x,t*t*1.5-.15,z);ball(.07,gold,x,t*t*1.5-.95,z)}
+ for(let i=0;i<=10;i++){const t=i/5-1,x=t*2.3,y=t*t*1.45-.55,z=-t*t*1.5;kundan(x,y,z,.23,i%2?emerald:ruby);ball(.09,pearl,x,y-.62,z).scale.y=1.6}
+ kundan(0,-1.55,.1,.55,ruby);for(let i=-2;i<=2;i++){ball(.06,gold,i*.22,-2.18+Math.abs(i)*.07,.1);ball(.1,pearl,i*.22,-2.38+Math.abs(i)*.07,.1).scale.y=1.5}
+ // Borla above, on its chain
+ for(let i=0;i<8;i++)ball(.05,gold,0,2.9-i*.14,0);
+ ball(.42,gold,0,1.55,0);add(new THREE.TorusGeometry(.43,.05,8,32),ruby,0,1.55,0).rotation.x=Math.PI/2;
+ for(let i=0;i<10;i++){const a=i*.628;ball(.08,pearl,Math.cos(a)*.34,1.2,Math.sin(a)*.34)}
+ // Swinging jhumkas
+ const jhumkas=[-2.9,2.9].map(x=>{const j=new THREE.Group();j.position.set(x,1.7,-1);neck.add(j);
+  kundan(0,0,0,.22,ruby,j);ball(.08,gold,0,-.38,0,j);add(new THREE.ConeGeometry(.45,.55,24,1,true),gold,0,-.75,0,j).material.side=THREE.DoubleSide;
+  for(let i=0;i<10;i++){const a=i*.628;ball(.08,pearl,Math.cos(a)*.45,-1.12,Math.sin(a)*.45,j)}return j});
+ const wide=w>760,size=wide?1:.55;neck.scale.set(size,size,size);neck.position.set(wide?3:0,wide?0:-2.4,0);
+ const pts=new Float32Array(900).map(()=>(Math.random()-.5)*18),g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pts,3));
+ const dust=new THREE.Points(g,new THREE.PointsMaterial({color:0xe8d5a5,size:.04}));s.add(dust);
+ const l=new THREE.PointLight(0xfff0c0,1.6);l.position.set(2,2,6);s.add(l,new THREE.AmbientLight(0x886644));
+ let drag=0,last=null,t=0;
+ cv.parentNode.onpointerdown=e=>last=e.clientX;
+ cv.parentNode.onpointerup=cv.parentNode.onpointerleave=cv.parentNode.onpointercancel=()=>last=null;
+ cv.parentNode.onpointermove=e=>{l.position.x=(e.clientX/w-.5)*12;l.position.y=(.5-e.clientY/h)*8;if(last!=null){drag+=(e.clientX-last)*.01;last=e.clientX;if(still)draw()}};
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let id;
+ function draw(){t+=.016;neck.rotation.y=drag+(still?0:Math.sin(t*.6)*.45);jhumkas.forEach((j,i)=>j.rotation.z=still?0:Math.sin(t*2+i*2)*.14);if(!still){dust.rotation.y+=.0007;id=requestAnimationFrame(draw)}r.render(s,cam)}
+ draw();
+ stop=()=>{cancelAnimationFrame(id);r.dispose();stop=()=>{}};
+}
+function list(a){
+ const v=$('#sort').value;let x=P.filter(p=>!(a>=0)||p.c==a);
+ if(v=='low')x.sort((a,b)=>a.p-b.p);if(v=='high')x.sort((a,b)=>b.p-a.p);
+ if(v=='new')x=x.filter(p=>p.isNew);if(v=='best')x=x.filter(p=>p.best);
+ $('#list').innerHTML=grid(x);
+}
+function render(move=true){
+ stop();const [n,a]=(location.hash.slice(1)||'home').split('/');
+ $('#app').innerHTML=(pages[n]||pages.home)(a);
+ if(n=='shop'){if(isNaN(a)&&a)$('#sort').value=a;list(a);$('#sort').onchange=()=>list(a)}
+ hero();$('#count').textContent=Object.values(cart).reduce((s,q)=>s+q,0);
+ if(move){scrollTo(0,0);$('nav').classList.remove('open');if(window.gsap)gsap.from('#app',{opacity:0,duration:.6})}
+}
+// 3D tilt on cards
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+document.addEventListener('pointermove',e=>{const c=e.target.closest('.card');if(!c||calm||e.pointerType!='mouse')return;const b=c.getBoundingClientRect();c.style.transform=`rotateY(${((e.clientX-b.left)/b.width-.5)*14}deg) rotateX(${(.5-(e.clientY-b.top)/b.height)*14}deg) translateZ(12px)`});
+document.addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget))c.style.transform=''});
+addEventListener('hashchange',()=>render());
+document.addEventListener('click',e=>{
+ const d=e.target.closest('button')?.dataset||{};
+ const id=d.add??d.buy;
+ if(id!=null){cart[id]=(cart[id]||0)+Math.max(1,+$('#qty')?.value||1);save('cart',cart);if(d.buy!=null)location.hash='checkout';else render(false)}
+ if(d.wish!=null){wish[d.wish]?delete wish[d.wish]:wish[d.wish]=1;save('wish',wish);render(false)}
+ if(d.del!=null){delete cart[d.del];save('cart',cart);render(false)}
+ if(d.ask!=null){const p=P[d.ask],q=+$('#qty').value||1;whatsapp(`Order enquiry: ${p.n}\nPrice: ${rs(p.p)}\nQuantity: ${q}\nLink: ${location.href}`)}
+});
+document.addEventListener('change',e=>{const i=e.target.dataset.q;if(i!=null){const q=Math.floor(+e.target.value);q>0?cart[i]=q:delete cart[i];save('cart',cart);render(false)}});
+document.addEventListener('submit',e=>{e.preventDefault();
+ let m=[...new FormData(e.target)].map(([k,v])=>`${k}: ${v}`).join('\n');
+ if(e.target.id=='order'){const t=totals();m+='\n\n'+t.items.map(x=>`${x.n} x ${x.q} = ${rs(x.p*x.q)}\n${location.href.split('#')[0]}#product/${x.id}`).join('\n')+`\nTotal: ${rs(t.total)}`}
+ whatsapp(m);
+});
+$('#menu').onclick=()=>$('nav').classList.toggle('open');
+$('#wa').onclick=()=>whatsapp('Namaste, I have an enquiry about your jewellery.');
+render();
+</script></body></html>
